@@ -13,6 +13,10 @@ public class GuiColors {
     public static final int RGB_LIGHT_YELLOW = 16777120;
     public static final int RGB_DARK_YELLOW = 10526785;
     
+    @Deprecated public static final int RGB_DARK_GREY = RGB_GREY_065;
+    @Deprecated public static final int RGB_GREY = RGB_GREY_160;
+    @Deprecated public static final int RGB_LIGHT_GREY = RGB_GREY_224;
+    
     public static final int ARGB_GREY_224 = -2039584;             // 255, 224, 224, 244
     public static final int ARGB_GREY_160 = -6250336;             // 255, 160, 160, 160
     public static final int ARGB_GREY_128 = -8355712;             // 255, 128, 128, 128
@@ -39,4 +43,5 @@ public class GuiColors {
     public static final int ARGB_GRASS = -8408520;        // 255, 127, 178, 56
     public static final int ARGB_STONE = -9408400;        // 255, 112, 112, 112
     public static final int ARGB_WATER_LIGHT = -10460929; // 255, 96, 96, 255
+    public static final int ARGB_STEVE = -16732241;       // 255, 0, 175, 175
 }

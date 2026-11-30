@@ -58,6 +58,7 @@ createWorld.customize.preview.modernbetaforge.generationTime.info1=chunk
 createWorld.customize.preview.modernbetaforge.locateBiome=Locate Biome
 createWorld.customize.preview.modernbetaforge.locateBiome.success=is %s block(s) away from 0/0.
 createWorld.customize.preview.modernbetaforge.locateBiome.failure=is not nearby.
+createWorld.customize.preview.modernbetaforge.playerHeight=Approx. Player Height
 
 # Page Tabs
 createWorld.customize.custom.tab.modernbetaforge.page0=Basic

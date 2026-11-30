@@ -133,6 +133,7 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
     private final GuiBoundsChecker mapBounds;
     private final GuiBoundsChecker seedFieldBounds;
     private final GuiBoundsChecker useSeedLabelBounds;
+    private final GuiBoundsChecker steveBounds;
     private final Map<Long, StructureInfo> structureMap;
     private final Map<Long, GuiBoundsChecker> structureBounds;
     
@@ -186,6 +187,7 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
         this.mapBounds = new GuiBoundsChecker();
         this.seedFieldBounds = new GuiBoundsChecker();
         this.useSeedLabelBounds = new GuiBoundsChecker();
+        this.steveBounds = new GuiBoundsChecker();
         this.structureMap = new Long2ObjectOpenHashMap<>();
         this.structureBounds = new Long2ObjectOpenHashMap<>();
 
@@ -385,7 +387,7 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
                 this.drawCenteredString(this.fontRenderer, text, centerX, centerY - CENTERED_HINT_TEXT_OFFSET, GuiColors.RGB_WHITE);
         }
         
-        this.drawElevationBar(viewportX, viewportY, viewportSize, partialTicks);
+        this.drawElevationBar(viewportX, viewportY, viewportSize, mouseX, mouseY, partialTicks);
         this.drawSeedText(mouseX, mouseY);
         this.drawMapTooltip(viewportSize, mouseX, mouseY);
 
@@ -898,7 +900,7 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
         }
     }
 
-    private void drawElevationBar(int viewportX, int viewportY, int viewportSize, float partialTicks) {
+    private void drawElevationBar(int viewportX, int viewportY, int viewportSize, int mouseX, int mouseY, float partialTicks) {
         int worldHeight = this.chunkSource.getWorldHeight();
         int worldFloor = this.chunkSource.getWorldFloor();
         int seaLevel = MathHelper.clamp(this.chunkSource.getSeaLevel(), worldFloor, worldHeight);
@@ -911,17 +913,67 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
         int barR = barL + barW;
         int barT = viewportY + this.fontRenderer.FONT_HEIGHT;
         int barB = viewportY + viewportSize + 1 - (seaLevel > worldFloor ? this.fontRenderer.FONT_HEIGHT : 0);
-        int barH = barT - barB;
+        int barH = barB - barT;
         
         float seaLevelP = absSeaLevel / (float)absWorldHeight;
         int seaLevelL = barL;
         int seaLevelR = barR;
-        int seaLevelT = barB + (int)(barH * seaLevelP) - 1;
+        int seaLevelT = barB - (int)(barH * seaLevelP) - 1;
         int seaLevelB = seaLevelT + 1;
+        
+        // Use 2.0f instead of 1.8f (actual height) for better rounding
+        float steveH = (2.0f / (float)absWorldHeight) * barH;
+        int steveR = barL - 3;
+        int steveL = steveR - 5;
+        float steveB = seaLevelB;
+        float steveT = steveB - steveH;
         
         // Draw sea level bar
         GuiUtil.drawRect(seaLevelL + 1, seaLevelT + 1, seaLevelR + 1, seaLevelB + 1, GuiColors.ARGB_TRANS_GREY_200_064);
         GuiUtil.drawRect(seaLevelL, seaLevelT, seaLevelR, seaLevelB, GuiColors.ARGB_GREY_160);
+
+        GuiUtil.drawRect(seaLevelL, seaLevelT, seaLevelL + 1, seaLevelB, GuiColors.ARGB_TRANS_WHITE_120);
+        GuiUtil.drawRect(seaLevelR, seaLevelT, seaLevelR - 1, seaLevelB, GuiColors.ARGB_TRANS_GREY_050_000);
+        
+        // Draw Steve reference
+        GuiUtil.drawRect(steveL + 1, steveT + 1, steveR + 1, steveB + 1, GuiColors.ARGB_TRANS_GREY_200_064);
+        GuiUtil.drawRect(steveL, steveT, steveR, steveB, GuiColors.ARGB_STEVE);
+        
+        GuiUtil.drawRect(steveL, steveT, steveL + 1, steveB, GuiColors.ARGB_TRANS_WHITE_120);
+        GuiUtil.drawRect(steveL, steveT, steveR, steveT + 1, GuiColors.ARGB_TRANS_WHITE_120);
+        GuiUtil.drawRect(steveR, steveT, steveR - 1, steveB, GuiColors.ARGB_TRANS_GREY_050_000);
+        GuiUtil.drawRect(steveL, steveB, steveR, steveB - 1, GuiColors.ARGB_TRANS_GREY_050_000);
+        
+        this.steveBounds.updateBounds(steveL, (int)steveT, 3, (int)Math.ceil(steveH));
+        
+        if (this.steveBounds.inBounds(mouseX, mouseY)) {
+            // Hover highlight
+            GuiUtil.drawRect(steveL, steveT, steveR, steveB, GuiColors.ARGB_TRANS_WHITE_160);
+            
+            String playerText = I18n.format(PREFIX + "playerHeight") + " (1.8m)";
+            int textW = GuiUtil.getButtonWidth(80, 60, 80, this.width);
+            
+            List<String> playerTextList = this.fontRenderer.listFormattedStringToWidth(playerText, textW);
+            int maxTextWidth = playerTextList.stream().mapToInt(s -> this.fontRenderer.getStringWidth(s)).max().orElse(0);
+            
+            int fontHeight = this.fontRenderer.FONT_HEIGHT;
+            int textPadding = 2;
+            int textSpacing = 2;
+            
+            int textX = steveL - maxTextWidth - textPadding - 2;
+            int textY = (int)steveB - (fontHeight + textSpacing - 1) * playerTextList.size() - textPadding;
+            
+            int textBoxL = textX - textPadding - 1;
+            int textBoxR = textX + maxTextWidth + textPadding;
+            int textBoxT = textY - textPadding - 1;
+            int textBoxB = textY + (fontHeight + textSpacing - 1) * playerTextList.size() + textPadding;
+            
+            GuiUtil.drawRect(textBoxL, textBoxT, textBoxR, textBoxB, GuiColors.ARGB_TRANS_GREY_200_000);
+            for (String text : playerTextList) {
+                this.fontRenderer.drawStringWithShadow(text, textX, textY, GuiColors.RGB_WHITE);
+                textY += this.fontRenderer.FONT_HEIGHT + textSpacing;
+            }
+        }
         
         String elevationText = String.format("%d", (int)this.targetElevation);
         int elevationTextX = barR - this.fontRenderer.getStringWidth(elevationText) + 1;
