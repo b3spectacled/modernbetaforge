@@ -944,7 +944,7 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
         GuiUtil.drawRect(steveR, steveT, steveR - 1, steveB, GuiColors.ARGB_TRANS_GREY_050_000);
         GuiUtil.drawRect(steveL, steveB, steveR, steveB - 1, GuiColors.ARGB_TRANS_GREY_050_000);
         
-        this.steveBounds.updateBounds(steveL, (int)steveT, 3, (int)Math.ceil(steveH));
+        this.steveBounds.updateBounds(steveL, (int)steveT, steveR - steveL, (int)Math.ceil(steveH));
         
         if (this.steveBounds.inBounds(mouseX, mouseY)) {
             // Hover highlight
