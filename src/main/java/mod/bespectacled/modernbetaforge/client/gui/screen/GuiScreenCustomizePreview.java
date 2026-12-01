@@ -387,7 +387,10 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
                 this.drawCenteredString(this.fontRenderer, text, centerX, centerY - CENTERED_HINT_TEXT_OFFSET, GuiColors.RGB_WHITE);
         }
         
-        this.drawElevationBar(viewportX, viewportY, viewportSize, mouseX, mouseY, partialTicks);
+        if (ModernBetaConfig.guiOptions.displayPreviewElevationBar) {
+            this.drawElevationBar(viewportX, viewportY, viewportSize, mouseX, mouseY, partialTicks);
+        }
+        
         this.drawSeedText(mouseX, mouseY);
         this.drawMapTooltip(viewportSize, mouseX, mouseY);
 

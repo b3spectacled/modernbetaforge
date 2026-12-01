@@ -60,6 +60,12 @@ public class ModernBetaConfig {
         })
         @RequiresWorldRestart
         public boolean displaySettingsConfirmation = true;
+        
+        @Comment({
+            "Display elevation bar in the world preview screen."
+        })
+        @RequiresWorldRestart
+        public boolean displayPreviewElevationBar = true;
     }
     
     public static class CategoryGenerator {

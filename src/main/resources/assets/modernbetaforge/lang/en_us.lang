@@ -888,6 +888,7 @@ modernbetaforge.general.guioptions.usemodernbetaasdefault=Default to Modern Beta
 modernbetaforge.general.guioptions.usemenusforbasicsettings=Menus for Basic Settings
 modernbetaforge.general.guioptions.displaynavbuttons=Display World Customization Nav Buttons
 modernbetaforge.general.guioptions.displaysettingsconfirmation=Display Settings Confirmation Screen
+modernbetaforge.general.guioptions.displaypreviewelevationbar=Display Preview Elevation Bar
 
 modernbetaforge.general.generatoroptions.biomeswithcustomsurfaces=Biomes with Custom Surfaces
 modernbetaforge.general.generatoroptions.saveindevlevels=Save Indev Levels
