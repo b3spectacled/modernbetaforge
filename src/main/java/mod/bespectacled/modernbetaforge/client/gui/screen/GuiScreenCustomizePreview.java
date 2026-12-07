@@ -111,7 +111,7 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
     private static final int CENTERED_BOX_T_PADDING = 8;
     private static final int CENTERED_BOX_B_PADDING = 8;
     private static final int PROGRESS_BAR_W_PADDING = 10;
-    private static final int PROGRESS_TEXT_OFFSET = 13;
+    private static final int PROGRESS_TEXT_OFFSET = 14;
     private static final int BUTTON_WIDTH = 120;
     private static final int TEXT_BOX_PADDING = 4;
     
@@ -298,13 +298,17 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
         
         int progressHeight = centerY - PROGRESS_TEXT_OFFSET;
         int progressBarLen = boxR - boxL - PROGRESS_BAR_W_PADDING * 2;
-        int progressBarL = boxL + PROGRESS_BAR_W_PADDING;
-        int progressBarR = progressBarL + progressBarLen;
 
         double progressLen = progressBarLen * this.progress;
         progressLen = MathHelper.clampedLerp(this.progressLen, progressLen, partialTicks * 0.25);
         progressLen = MathHelper.clamp(progressLen, 0.0, progressBarLen);
         this.progressLen = progressLen;
+        
+        int progressBarL = boxL + PROGRESS_BAR_W_PADDING;
+        double progressBarR = progressBarL + progressLen;
+        int progressBarT = progressHeight - 2;
+        int progressBarB = progressHeight + 10;
+        int progressBarMaxR = progressBarL + progressBarLen;
         
         drawRect(viewportX, viewportY, viewportX + viewportSize, viewportY + viewportSize, GuiColors.ARGB_TRANS_GREY_050_000);
         this.drawHorizontalLine(viewportX - 1, viewportX + viewportSize, viewportY - 1, GuiColors.ARGB_GREY_224);
@@ -348,11 +352,17 @@ public class GuiScreenCustomizePreview extends GuiScreen implements GuiResponder
                         this.drawCenteredString(this.fontRenderer, levelProgressText + "..", centerX, progressHeight, GuiColors.RGB_WHITE);
                     }
                 } else {
-                    GuiUtil.drawRect(progressBarL, progressHeight + 9, progressBarL + progressLen, progressHeight - 2, GuiColors.ARGB_TRANS_GREEN);
-                    this.drawHorizontalLine(progressBarL - 2, progressBarR + 1, progressHeight - 4, GuiColors.ARGB_GREY_224);
-                    this.drawHorizontalLine(progressBarL - 2, progressBarR + 1, progressHeight + 10, GuiColors.ARGB_GREY_160);
-                    this.drawVerticalLine(progressBarL - 2, progressHeight + 10, progressHeight - 4, GuiColors.ARGB_GREY_224);
-                    this.drawVerticalLine(progressBarR + 1, progressHeight + 10, progressHeight - 4, GuiColors.ARGB_GREY_160);
+                    GuiUtil.drawRect(progressBarL, progressBarT, progressBarR, progressBarB, GuiColors.ARGB_TRANS_GREEN);
+                    
+                    GuiUtil.drawRect(progressBarL, progressBarT, progressBarL + 1, progressBarB, GuiColors.ARGB_TRANS_WHITE_120);
+                    GuiUtil.drawRect(progressBarL, progressBarT, progressBarR, progressBarT + 1, GuiColors.ARGB_TRANS_WHITE_120);
+                    GuiUtil.drawRect(progressBarR, progressBarT, progressBarR - 1, progressBarB, GuiColors.ARGB_TRANS_GREY_050_000);
+                    GuiUtil.drawRect(progressBarL, progressBarB, progressBarR, progressBarB - 1, GuiColors.ARGB_TRANS_GREY_050_000);
+                    
+                    this.drawHorizontalLine(progressBarL - 2, progressBarMaxR + 1, progressBarT - 2, GuiColors.ARGB_GREY_224);
+                    this.drawHorizontalLine(progressBarL - 2, progressBarMaxR + 1, progressBarB + 1, GuiColors.ARGB_GREY_160);
+                    this.drawVerticalLine(progressBarL - 2, progressBarB + 1, progressBarT - 2, GuiColors.ARGB_GREY_224);
+                    this.drawVerticalLine(progressBarMaxR + 1, progressBarB + 1, progressBarT - 2, GuiColors.ARGB_GREY_160);
                     
                     this.drawCenteredString(this.fontRenderer, String.format("%d%%", (int)(this.progress * 100.0)), centerX, progressHeight, GuiColors.RGB_WHITE);
                 }
