@@ -1,6 +1,7 @@
 package mod.bespectacled.modernbetaforge.client.gui.screen;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.logging.log4j.Level;
 import org.lwjgl.input.Keyboard;
 
@@ -28,6 +30,7 @@ import com.google.common.collect.HashBiMap;
 import com.google.common.primitives.Floats;
 import com.google.common.primitives.Ints;
 
+import lumien.simpledimensions.client.gui.GuiCreateDimension;
 import mod.bespectacled.modernbetaforge.ModernBeta;
 import mod.bespectacled.modernbetaforge.api.client.gui.GuiPredicate;
 import mod.bespectacled.modernbetaforge.api.client.property.GuiProperty;
@@ -63,6 +66,8 @@ import mod.bespectacled.modernbetaforge.client.gui.screen.GuiScreenCustomizePrev
 import mod.bespectacled.modernbetaforge.client.settings.KeyBindings;
 import mod.bespectacled.modernbetaforge.compat.ModCompat;
 import mod.bespectacled.modernbetaforge.compat.dynamictrees.CompatDynamicTrees;
+import mod.bespectacled.modernbetaforge.compat.simpledimensions.CompatSimpleDimensions;
+import mod.bespectacled.modernbetaforge.compat.simpledimensions.SimpleDimensionsGuiCreateDimension;
 import mod.bespectacled.modernbetaforge.config.ModernBetaConfig;
 import mod.bespectacled.modernbetaforge.property.visitor.EntryValuePropertyVisitor;
 import mod.bespectacled.modernbetaforge.property.visitor.FormattedPropertyVisitor;
@@ -130,7 +135,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     private static final int TOOLTIP_LINE_SPACING = 3;
     private static final long TOOLTIP_DELAY = 250L;
     
-    private final GuiCreateWorld parent;
+    private final GuiScreen parent;
     private final Predicate<String> floatFilter;
     private final Predicate<String> intFilter;
     private final ModernBetaGeneratorSettings.Factory defaultSettings;
@@ -171,7 +176,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     private boolean displayNavButtons;
     private PreviewSettings previewSettings;
     
-    public GuiScreenCustomizeWorld(GuiCreateWorld parent, String string) {
+    public GuiScreenCustomizeWorld(GuiScreen parent, String generatorSettings) {
         this.title = I18n.format("options.customizeTitle");
         this.pageNames = new String[]{
             I18n.format(PREFIX_TAB + "page0"),
@@ -211,7 +216,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
         this.isFocused = true;
         this.displayNavButtons = ModernBetaConfig.guiOptions.displayNavButtons;
         
-        this.loadValues(string);
+        this.loadValues(generatorSettings);
     }
     
     @Override
@@ -1233,9 +1238,9 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     }
     
     public String getPreviousSettingsString() {
-        return this.parent.chunkProviderSettingsJson.isEmpty() ?
+        return this.getGeneratorSettings().isEmpty() ?
             this.defaultSettings.toString() :
-            this.parent.chunkProviderSettingsJson;
+            this.getGeneratorSettings();
     }
 
     public void loadValues(String string) {
@@ -1260,7 +1265,65 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     }
     
     public void setWorldSeed(String seed) {
-        this.parent.worldSeed = seed;
+        if (this.openedBySimpleDimensions()) {
+            try {
+                GuiCreateDimension createDimensionScreen = (SimpleDimensionsGuiCreateDimension)this.parent;
+                Field worldSeedField = getSimpleDimensionSeedField();
+                
+                if (worldSeedField != null) {
+                    worldSeedField.setAccessible(true);
+                    worldSeedField.set(createDimensionScreen, seed);
+                }
+            } catch (Exception e) {
+                ModernBeta.log(Level.ERROR, "Couldn't access Simple Dimensions' world seed field!");
+                ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
+            }
+        } else if (this.parent instanceof GuiCreateWorld) {
+            ((GuiCreateWorld)this.parent).worldSeed = seed;
+        }
+    }
+    
+    public void setGeneratorSettings() {
+        if (this.openedBySimpleDimensions()) {
+            ((SimpleDimensionsGuiCreateDimension)this.parent).chunkProviderSettingsJson = this.settings.toString();
+        } else if (this.parent instanceof GuiCreateWorld) {
+            ((GuiCreateWorld)this.parent).chunkProviderSettingsJson = this.settings.toString();
+        }
+    }
+    
+    public String getWorldSeed() {
+        if (this.openedBySimpleDimensions()) {
+            try {
+                GuiCreateDimension createDimensionScreen = (SimpleDimensionsGuiCreateDimension)this.parent;
+                Field worldSeedField = getSimpleDimensionSeedField();
+                
+                if (worldSeedField != null) {
+                    worldSeedField.setAccessible(true);
+                    return (String)worldSeedField.get(createDimensionScreen);
+                }
+            } catch (Exception e) {
+                ModernBeta.log(Level.ERROR, "Couldn't access Simple Dimensions' world seed field!");
+                ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
+            }
+        } else if (this.parent instanceof GuiCreateWorld) {
+            return ((GuiCreateWorld)this.parent).worldSeed;
+        }
+        
+        return "";
+    }
+    
+    public String getGeneratorSettings() {
+        if (this.openedBySimpleDimensions()) {
+            return ((SimpleDimensionsGuiCreateDimension)this.parent).chunkProviderSettingsJson;
+        } else if (this.parent instanceof GuiCreateWorld) {
+            return ((GuiCreateWorld)this.parent).chunkProviderSettingsJson;
+        }
+        
+        return "";
+    }
+    
+    public boolean openedBySimpleDimensions() {
+        return ModCompat.isCompatLoaded(CompatSimpleDimensions.MOD_ID) && this.parent instanceof SimpleDimensionsGuiCreateDimension;
     }
 
     @Override
@@ -1274,10 +1337,10 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
         switch (guiButton.id) {
             case GuiIdentifiers.FUNC_DONE:
                 if (!ModernBetaConfig.guiOptions.displaySettingsConfirmation) {
-                    this.parent.chunkProviderSettingsJson = this.settings.toString();
+                    this.setGeneratorSettings();
                     this.exit();
                 } else {
-                    String generatorOptions = this.parent.chunkProviderSettingsJson.trim();
+                    String generatorOptions = this.getGeneratorSettings().trim();
                     boolean isEqualToPrev = generatorOptions.equals(this.settings.toString());
                     boolean isEqualToDefault = generatorOptions.isEmpty() && this.defaultSettings.equals(this.settings);
                     
@@ -1286,7 +1349,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
                         this.exit();
                     } else {
                         Consumer<GuiModalChangelist> onConfirmSettings = modal -> {
-                            this.parent.chunkProviderSettingsJson = this.settings.toString();
+                            this.setGeneratorSettings();
                             this.exit();
                         };
                         Consumer<GuiModalChangelist> onDiscardSettings = modal -> this.exit();
@@ -1336,7 +1399,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
                 this.mc.displayGuiScreen(new GuiScreenCustomizePresets(this));
                 break;
             case GuiIdentifiers.FUNC_PRVW:
-                this.mc.displayGuiScreen(new GuiScreenCustomizePreview(this, this.parent.worldSeed, this.getBuiltSettings(), this.previewSettings));
+                this.mc.displayGuiScreen(new GuiScreenCustomizePreview(this, this.getWorldSeed(), this.getBuiltSettings(), this.previewSettings));
                 break;
             case GuiIdentifiers.FUNC_LNAV:
                 this.modifyPageValue(-1);
@@ -2976,6 +3039,20 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
         bigDecimal = bigDecimal.setScale(1, RoundingMode.HALF_UP);
         
         return bigDecimal.floatValue();
+    }
+    
+    private static Field getSimpleDimensionSeedField() {
+        Field[] fields = GuiCreateDimension.class.getDeclaredFields();
+        
+        for (Field field : fields) {
+            String name = field.getName();
+            
+            if (name.equals("worldSeed") || name.equals("field_146329_I")) {
+                return field;
+            }
+        }
+        
+        return null;
     }
     
     public class NameFormatterPropertyVisitor implements FormattedPropertyVisitor {

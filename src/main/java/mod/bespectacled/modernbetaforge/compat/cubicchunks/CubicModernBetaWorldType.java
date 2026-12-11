@@ -3,6 +3,7 @@ package mod.bespectacled.modernbetaforge.compat.cubicchunks;
 import io.github.opencubicchunks.cubicchunks.api.util.IntRange;
 import io.github.opencubicchunks.cubicchunks.api.world.ICubicWorldType;
 import io.github.opencubicchunks.cubicchunks.api.worldgen.ICubeGenerator;
+import io.github.opencubicchunks.cubicchunks.core.CubicChunksConfig;
 import mod.bespectacled.modernbetaforge.world.AdjustableCloudHeightWorldType;
 import mod.bespectacled.modernbetaforge.world.ModernBetaWorldType;
 import mod.bespectacled.modernbetaforge.world.chunk.ModernBetaChunkGenerator;
@@ -29,7 +30,9 @@ public class CubicModernBetaWorldType extends ModernBetaWorldType implements ICu
 
     @Override
     public boolean hasCubicGeneratorForWorld(World world) {
-        return world.provider.getDimensionType() == DimensionManager.getProviderType(0);
+        boolean isDimExcluded = CubicChunksConfig.isDimensionExcluded(world.provider.getDimension());
+        
+        return !isDimExcluded && (world.provider.getDimensionType() == DimensionManager.getProviderType(0));
     }
 
     public static void register() { }

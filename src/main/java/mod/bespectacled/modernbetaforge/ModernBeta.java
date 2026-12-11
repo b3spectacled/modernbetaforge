@@ -74,6 +74,7 @@ public class ModernBeta {
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         configDir = event.getModConfigurationDirectory();
+        ModCompat.preLoadCompat();
         
         proxy.preInit();
     }
@@ -95,12 +96,12 @@ public class ModernBeta {
         ModernBetaBuiltInRegistries.registerDefaultBlocks();
         ModernBetaBuiltInRegistries.registerModDataFixes();
         ModernBetaBuiltInRegistries.registerDebugProperties();
-        
+
         ModCompat.loadCompat();
         
-        WorldTypeManager.INSTANCE.registerWorldType();
         ModernBetaStructures.register();
         ModernBetaPacketHandler.register();
+        WorldTypeManager.INSTANCE.registerWorldType();
         
         proxy.init();
     }
@@ -108,6 +109,7 @@ public class ModernBeta {
     @EventHandler
     public static void postInit(FMLPostInitializationEvent event) {
         ModDataFixer.INSTANCE.register();
+        ModCompat.postLoadCompat();
     }
 
     @EventHandler

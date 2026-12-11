@@ -20,6 +20,7 @@ import mod.bespectacled.modernbetaforge.compat.futuremc.CompatFutureMC;
 import mod.bespectacled.modernbetaforge.compat.galacticraft.CompatGalacticraft;
 import mod.bespectacled.modernbetaforge.compat.nether_api.CompatNetherAPI;
 import mod.bespectacled.modernbetaforge.compat.oe.CompatOE;
+import mod.bespectacled.modernbetaforge.compat.simpledimensions.CompatSimpleDimensions;
 import mod.bespectacled.modernbetaforge.compat.thaumcraft.CompatThaumcraft;
 import mod.bespectacled.modernbetaforge.compat.tropicraft.CompatTropicraft;
 import mod.bespectacled.modernbetaforge.world.setting.ModernBetaGeneratorSettings;
@@ -48,6 +49,12 @@ public class ModCompat {
         loadCompat(new CompatCubicChunks());
         loadCompat(new CompatTropicraft());
         loadCompat(new CompatDefiledLands());
+    }
+    
+    public static void preLoadCompat() { }
+    
+    public static void postLoadCompat() {
+        loadCompat(new CompatSimpleDimensions());
     }
     
     public static boolean isCompatLoaded(String modId) {

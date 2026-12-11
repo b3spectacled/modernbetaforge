@@ -28,6 +28,7 @@ public class FiniteDataHandler {
     private static final int FINITE_VERSION_V1_3_1_0 = 1310;
     
     private final File worldDirectory;
+    private final int dimId;
     private FiniteData finiteData;
     
     /**
@@ -38,6 +39,7 @@ public class FiniteDataHandler {
      */
     public FiniteDataHandler(World world, FiniteChunkSource finiteChunkSource) {
         this.worldDirectory = world.getSaveHandler().getWorldDirectory();
+        this.dimId = world.provider.getDimension();
         this.finiteData = new FiniteData(
             finiteChunkSource.getLevelWidth(),
             finiteChunkSource.getLevelHeight(),
@@ -58,7 +60,7 @@ public class FiniteDataHandler {
         boolean saved = false;
         
         this.finiteData.setLevelData(levelData, levelMap);
-        try (FileOutputStream fos = new FileOutputStream(new File(this.worldDirectory, FILE_NAME));
+        try (FileOutputStream fos = new FileOutputStream(this.getFile());
             GZIPOutputStream gos = new GZIPOutputStream(fos);
             ObjectOutputStream oos = new ObjectOutputStream(gos)) {
             
@@ -86,7 +88,7 @@ public class FiniteDataHandler {
     public LevelDataContainer readLevelData(int levelWidth, int levelHeight, int levelLength) {
         LevelDataContainer levelDataContainer;
         
-        try (FileInputStream fis = new FileInputStream(new File(this.worldDirectory, FILE_NAME));
+        try (FileInputStream fis = new FileInputStream(this.getFile());
             GZIPInputStream gis = new GZIPInputStream(fis);
             ObjectInputStream ois = new ObjectInputStream(gis)) {
             
@@ -104,6 +106,25 @@ public class FiniteDataHandler {
         }
     
         return levelDataContainer;
+    }
+    
+    /**
+     * Gets the appropriate level data based on current dimension ID.
+     * If the dimension is the Overworld (0), fetch the file from the root world directory,
+     * otherwise find it in the respective dimension folder.
+     * 
+     * @return The finite data file.
+     */
+    private File getFile() {
+        if (this.dimId != 0) {
+            File dimDir = new File(this.worldDirectory, String.format("DIM%d", this.dimId));
+            
+            if (dimDir.exists() && dimDir.isDirectory()) {
+                return new File(dimDir, FILE_NAME);
+            }
+        }
+        
+        return new File(this.worldDirectory, FILE_NAME);
     }
     
     /**

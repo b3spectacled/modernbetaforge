@@ -31,6 +31,10 @@ public class ClientModCompat {
         loadCompat(new CompatDefiledLands());
     }
     
+    public static void preLoadCompat() { }
+    
+    public static void postLoadCompat() { }
+    
     public static boolean isModLoaded(String modId) {
         return LOADED_MODS.containsKey(modId);
     }
