@@ -288,7 +288,7 @@ public class ModernBetaChunkGenerator extends ChunkGeneratorOverworld {
      * Handled in generateChunk
      */
     @Override
-    public void replaceBiomeBlocks(int chunkX, int chunkZ, ChunkPrimer chunkPrimer, Biome[] biomes) {}
+    public void replaceBiomeBlocks(int chunkX, int chunkZ, ChunkPrimer chunkPrimer, Biome[] biomes) { }
 
     @Override
     public boolean generateStructures(Chunk chunk, int chunkX, int chunkZ) {
@@ -412,7 +412,9 @@ public class ModernBetaChunkGenerator extends ChunkGeneratorOverworld {
             boolean villageGenerated = !this.componentCache.get(chunkX, chunkZ).getComponents().isEmpty();
             
             // Populate biome-specific surface
-            this.chunkSource.provideSurface(this.world, biomes, chunkPrimer, chunkX, chunkZ);
+            if (ForgeEventFactory.onReplaceBiomeBlocks(this, chunkX, chunkZ, chunkPrimer, this.world)) {
+                this.chunkSource.provideSurface(this.world, biomes, chunkPrimer, chunkX, chunkZ);
+            }
             
             // Post-process biome map, after surface generation
             if (this.biomeInjector != null) {
