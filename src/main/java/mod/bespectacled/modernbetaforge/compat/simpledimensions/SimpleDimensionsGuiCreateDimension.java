@@ -24,7 +24,6 @@ public class SimpleDimensionsGuiCreateDimension extends GuiCreateDimension {
     @Override
     public void onGuiClosed() {
         super.onGuiClosed();
-        ModCompat.HEIGHT_MANAGER.setForceVanilla(false);
     }
 
     @Override
@@ -49,7 +48,7 @@ public class SimpleDimensionsGuiCreateDimension extends GuiCreateDimension {
             } else if (button.id == 8 && WorldType.WORLD_TYPES[this.selectedIndex] == WorldTypeManager.INSTANCE.getWorldType()) {
                 // Force vanilla height limits for Cubic Chunks
                 ModCompat.HEIGHT_MANAGER.setForceVanilla(ModCompat.isCompatLoaded(CompatCubicChunks.MOD_ID));
-                mc.displayGuiScreen(new GuiScreenCustomizeWorld(this, this.chunkProviderSettingsJson));
+                mc.displayGuiScreen(new GuiScreenCustomizeWorld(this, this.chunkProviderSettingsJson, () -> ModCompat.HEIGHT_MANAGER.setForceVanilla(false)));
             }
         }
     }

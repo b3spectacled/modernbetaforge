@@ -142,6 +142,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     private final Random random;
     private final Map<Integer, Boolean> enabledMap;
     private final ExecutorWrapper executor;
+    private final Runnable onClose;
     
     protected String title;
     protected String[] pageNames;
@@ -177,6 +178,10 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     private PreviewSettings previewSettings;
     
     public GuiScreenCustomizeWorld(GuiScreen parent, String generatorSettings) {
+        this(parent, generatorSettings, () -> {});
+    }
+    
+    public GuiScreenCustomizeWorld(GuiScreen parent, String generatorSettings, Runnable onClose) {
         this.title = I18n.format("options.customizeTitle");
         this.pageNames = new String[]{
             I18n.format(PREFIX_TAB + "page0"),
@@ -211,6 +216,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
         this.parent = parent;
         this.enabledMap = new HashMap<>();
         this.executor = new ExecutorWrapper(1, "customization");
+        this.onClose = onClose;
         
         this.previewSettings = new PreviewSettings();
         this.isFocused = true;
@@ -1227,6 +1233,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     @Override
     public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+        this.onClose.run();
     }
     
     public ModernBetaGeneratorSettings.Factory getDefaultSettings() {
