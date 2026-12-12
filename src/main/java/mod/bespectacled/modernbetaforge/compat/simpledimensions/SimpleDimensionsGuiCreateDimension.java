@@ -20,6 +20,12 @@ public class SimpleDimensionsGuiCreateDimension extends GuiCreateDimension {
     public SimpleDimensionsGuiCreateDimension(Gui gui) {
         super(gui);
     }
+    
+    @Override
+    public void onGuiClosed() {
+        super.onGuiClosed();
+        ModCompat.HEIGHT_MANAGER.setForceVanilla(false);
+    }
 
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {

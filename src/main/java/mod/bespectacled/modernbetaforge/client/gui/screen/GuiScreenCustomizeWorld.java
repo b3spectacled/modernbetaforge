@@ -1226,7 +1226,6 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     
     @Override
     public void onGuiClosed() {
-        ModCompat.HEIGHT_MANAGER.setForceVanilla(false);
         Keyboard.enableRepeatEvents(false);
     }
     
