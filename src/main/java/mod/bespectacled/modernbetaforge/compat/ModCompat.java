@@ -85,21 +85,22 @@ public class ModCompat {
         private HeightCompat heightCompat;
         private int numHeightMods;
         private boolean warned;
+        private boolean forceVanilla;
         
         private HeightManager() { }
         
         public boolean extendsHeight() {
-            return this.numHeightMods == 1 && this.heightCompat.extendHeight();
+            return this.numHeightMods == 1 && this.heightCompat.extendHeight() && !this.forceVanilla;
         }
         
         public int getMinHeight() {
-            int height = this.heightCompat != null ? this.heightCompat.getMinHeight() : ModernBetaGeneratorSettings.MIN_FLOOR;
+            int height = this.heightCompat != null && !this.forceVanilla ? this.heightCompat.getMinHeight() : ModernBetaGeneratorSettings.MIN_FLOOR;
             
             return Math.max(height, ModernBetaGeneratorSettings.MIN_MIN_HEIGHT);
         }
         
         public int getMaxHeight() {
-            int height = this.heightCompat != null ?  this.heightCompat.getMaxHeight() : ModernBetaGeneratorSettings.MAX_HEIGHT;
+            int height = this.heightCompat != null && !this.forceVanilla ?  this.heightCompat.getMaxHeight() : ModernBetaGeneratorSettings.MAX_HEIGHT;
             
             return Math.min(height, ModernBetaGeneratorSettings.MAX_MAX_HEIGHT);
         }
@@ -114,6 +115,10 @@ public class ModCompat {
         
         public String getModTooltip() {
             return this.compat.getModTooltip();
+        }
+        
+        public void setForceVanilla(boolean forceVanilla) {
+            this.forceVanilla = forceVanilla;
         }
         
         private void checkCompat(Compat compat) {

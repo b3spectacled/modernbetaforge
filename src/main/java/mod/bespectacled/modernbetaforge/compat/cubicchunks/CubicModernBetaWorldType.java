@@ -31,8 +31,9 @@ public class CubicModernBetaWorldType extends ModernBetaWorldType implements ICu
     @Override
     public boolean hasCubicGeneratorForWorld(World world) {
         boolean isDimExcluded = CubicChunksConfig.isDimensionExcluded(world.provider.getDimension());
+        boolean isOverworld = world.provider.getDimensionType() == DimensionManager.getProviderType(0);
         
-        return !isDimExcluded && (world.provider.getDimensionType() == DimensionManager.getProviderType(0));
+        return !isDimExcluded && isOverworld;
     }
 
     public static void register() { }

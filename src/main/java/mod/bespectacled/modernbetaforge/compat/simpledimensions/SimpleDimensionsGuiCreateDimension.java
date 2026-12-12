@@ -4,6 +4,8 @@ import java.io.IOException;
 
 import lumien.simpledimensions.client.gui.GuiCreateDimension;
 import mod.bespectacled.modernbetaforge.client.gui.screen.GuiScreenCustomizeWorld;
+import mod.bespectacled.modernbetaforge.compat.ModCompat;
+import mod.bespectacled.modernbetaforge.compat.cubicchunks.CompatCubicChunks;
 import mod.bespectacled.modernbetaforge.world.WorldTypeManager;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
@@ -39,6 +41,8 @@ public class SimpleDimensionsGuiCreateDimension extends GuiCreateDimension {
                     }
                 }
             } else if (button.id == 8 && WorldType.WORLD_TYPES[this.selectedIndex] == WorldTypeManager.INSTANCE.getWorldType()) {
+                // Force vanilla height limits for Cubic Chunks
+                ModCompat.HEIGHT_MANAGER.setForceVanilla(ModCompat.isCompatLoaded(CompatCubicChunks.MOD_ID));
                 mc.displayGuiScreen(new GuiScreenCustomizeWorld(this, this.chunkProviderSettingsJson));
             }
         }
