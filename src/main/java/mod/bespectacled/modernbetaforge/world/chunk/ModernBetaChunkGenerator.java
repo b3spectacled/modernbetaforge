@@ -93,10 +93,7 @@ public class ModernBetaChunkGenerator extends ChunkGeneratorOverworld {
             .get(settings.chunkSource)
             .apply(world.getSeed(), settings, this.biomeProvider.getBiomeSource());
         this.settings = settings;
-        this.primerPool = new ObjectPool<>(
-            () -> new ChunkPrimerExtended(this.chunkSource.getWorldHeight(), this.chunkSource.getWorldFloor()),
-            chunkPrimer -> {}
-        );
+        this.primerPool = new ObjectPool<>(ChunkPrimer::new, chunkPrimer -> {});
         
         this.biomeInjector = new BiomeInjector(
             this.chunkSource.createBiomeInjectionRules(this.biomeProvider.getBiomeSource()).build()
