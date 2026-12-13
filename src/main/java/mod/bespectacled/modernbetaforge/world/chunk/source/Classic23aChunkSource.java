@@ -45,13 +45,16 @@ public class Classic23aChunkSource extends FiniteChunkSource {
         this.soilOctaveNoise = new PerlinOctaveNoise(this.random, 8, false);
         
         this.seaLevel = this.levelHeight / 2;
-        
-        this.setCloudHeight(this.seaLevel + 34);
     }
     
     @Override
     public int getSeaLevel() {
         return this.seaLevel;
+    }
+    
+    @Override
+    public int getCloudHeight() {
+        return this.seaLevel + 34;
     }
 
     @Override

@@ -48,18 +48,22 @@ public class IndevChunkSource extends FiniteChunkSource {
         this.levelTheme = IndevTheme.fromId(settings.levelTheme);
         this.levelType = IndevType.fromId(settings.levelType);
         this.seaLevel = this.levelType == IndevType.FLOATING ? 0 : this.levelHeight - 32;
-
-        int cloudHeight = this.levelType == IndevType.FLOATING ?
-            -16 :
-            this.levelTheme == IndevTheme.PARADISE ?
-                this.levelHeight + 64 :
-                this.levelHeight + 2;
-        this.setCloudHeight(cloudHeight);
     }
     
     @Override
     public int getSeaLevel() {
         return this.seaLevel;
+    }
+    
+    @Override
+    public int getCloudHeight() {
+        int cloudHeight = this.levelType == IndevType.FLOATING ?
+            -16 :
+            this.levelTheme == IndevTheme.PARADISE ?
+                this.levelHeight + 64 :
+                this.levelHeight + 2;
+        
+        return cloudHeight;
     }
 
     @Override

@@ -33,13 +33,16 @@ public class SkylandsChunkSource extends NoiseChunkSource {
         this.setForestOctaveNoise(this.forestOctaveNoise);
         
         this.surfaceBuilder = new SkylandsSurfaceBuilder(this, settings);
-        
-        this.setCloudHeight(8);
     }
     
     @Override
     public int getSeaLevel() {
         return this.worldFloor;
+    }
+    
+    @Override
+    public int getCloudHeight() {
+        return 8;
     }
     
     @Override

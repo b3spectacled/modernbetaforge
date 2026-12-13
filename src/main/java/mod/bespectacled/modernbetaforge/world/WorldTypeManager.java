@@ -34,11 +34,6 @@ public class WorldTypeManager {
         return this.worldType.getId();
     }
     
-    public float getCloudHeight() {
-        this.registerWorldType();
-        return this.worldType.getCloudHeight();
-    }
-    
     public void setCloudHeight(int cloudHeight) {
         this.registerWorldType();
         if (this.worldType instanceof AdjustableCloudHeightWorldType) {

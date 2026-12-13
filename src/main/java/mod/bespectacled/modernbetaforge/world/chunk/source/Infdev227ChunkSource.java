@@ -47,9 +47,6 @@ public class Infdev227ChunkSource extends ChunkSource {
         this.surfaceBuilder = ModernBetaRegistries.SURFACE_BUILDER
             .get(this.settings.surfaceBuilder)
             .apply(this, settings);
-        
-        // Cloud height was y128 in this version
-        this.setCloudHeight(128);
     }
 
     @Override
@@ -83,6 +80,12 @@ public class Infdev227ChunkSource extends ChunkSource {
     public int getSeaLevel() {
         // Real sea level is one block higher
         return this.settings.seaLevel + 1;
+    }
+    
+    @Override
+    public int getCloudHeight() {
+        // Cloud height was y128 in this version
+        return 128;
     }
     
     private void generateTerrain(ChunkPrimer chunkPrimer, int chunkX, int chunkZ) {

@@ -65,8 +65,6 @@ public class ReleaseChunkSource extends NoiseChunkSource {
         this.setBeachOctaveNoise(this.beachOctaveNoise);
         this.setSurfaceOctaveNoise(this.surfaceOctaveNoise);
         this.setForestOctaveNoise(this.forestOctaveNoise);
-        
-        this.setCloudHeight(128);
     }
 
     public Biome getNoiseBiome(int x, int z) {
@@ -130,6 +128,11 @@ public class ReleaseChunkSource extends NoiseChunkSource {
         }
         
         return builder;
+    }
+    
+    @Override
+    public int getCloudHeight() {
+        return 128;
     }
     
     @Override

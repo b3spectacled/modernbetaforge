@@ -15,6 +15,7 @@ import mod.bespectacled.modernbetaforge.api.world.biome.source.BiomeSource;
 import mod.bespectacled.modernbetaforge.api.world.chunk.blocksource.BlockSource;
 import mod.bespectacled.modernbetaforge.api.world.spawn.WorldSpawner;
 import mod.bespectacled.modernbetaforge.config.ModernBetaConfig;
+import mod.bespectacled.modernbetaforge.event.PlayerEventHandler;
 import mod.bespectacled.modernbetaforge.util.chunk.HeightmapChunk;
 import mod.bespectacled.modernbetaforge.util.noise.PerlinOctaveNoise;
 import mod.bespectacled.modernbetaforge.world.ModernBetaWorldType;
@@ -86,9 +87,6 @@ public abstract class ChunkSource {
         this.beachOctaveNoise = Optional.ofNullable(new PerlinOctaveNoise(random, 4, true));
         this.surfaceOctaveNoise = Optional.ofNullable(new PerlinOctaveNoise(random, 4, true));
         this.forestOctaveNoise = Optional.ofNullable(new PerlinOctaveNoise(random, 8, true));
-        
-        // Set default cloud height
-        this.setCloudHeight(108);
     }
     
     /**
@@ -164,6 +162,15 @@ public abstract class ChunkSource {
         return this.seaLevel;
     }
     
+    /**
+     * Gets the cloud height for the chunk source.
+     * 
+     * @return The cloud height.
+     */
+    public int getCloudHeight() {
+        return 108;
+    }
+
     /**
      * Gets the default block for the chunk source, usually stone.
      * 
@@ -251,7 +258,7 @@ public abstract class ChunkSource {
 
         return (long)chunkX * randomLong0 + (long)chunkZ * randomLong1 ^ this.seed;
     }
-
+    
     /**
      * Indicate whether the chunk at the given coordinates should be skipped.
      * This is called in several generation methods and used by {@link FiniteChunkSource}.
@@ -330,10 +337,12 @@ public abstract class ChunkSource {
     }
 
     /**
-     * Sets the cloud height in the {@link ModernBetaWorldType} world type.
+     * @deprecated Sets the cloud height in the {@link ModernBetaWorldType} world type.
+     * Deprecated, now handled in {@link PlayerEventHandler}.
      * 
      * @param cloudHeight y-coordinate of the new cloud height, in block coordinates.
      */
+    @Deprecated
     protected void setCloudHeight(int cloudHeight) {
         WorldTypeManager.INSTANCE.setCloudHeight(cloudHeight);
     }
