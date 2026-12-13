@@ -17,7 +17,7 @@ import net.minecraft.world.gen.structure.StructureComponent;
 import net.minecraft.world.gen.structure.StructureVillagePieces;
 
 @Mixin(StructureVillagePieces.Village.class)
-public class MixinStructureVillagePiecesVillage {
+public abstract class MixinStructureVillagePiecesVillage {
     @Inject(method = "getAverageGroundLevel", at = @At("TAIL"), cancellable = true)
     private void injectGetAverageGroundLevel(World world, StructureBoundingBox structureBoundingBox, CallbackInfoReturnable<Integer> info) {
         WorldServer worldServer = (WorldServer)world;

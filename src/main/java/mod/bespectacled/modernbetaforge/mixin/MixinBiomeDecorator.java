@@ -33,7 +33,7 @@ import net.minecraftforge.event.terraingen.OreGenEvent.GenerateMinable.EventType
 import net.minecraftforge.event.terraingen.TerrainGen;
 
 @Mixin(BiomeDecorator.class)
-public class MixinBiomeDecorator {
+public abstract class MixinBiomeDecorator {
     @Shadow private BlockPos chunkPos;
     @Shadow private ChunkGeneratorSettings chunkProviderSettings;
     @Shadow private WorldGenerator clayGen;
