@@ -1,7 +1,6 @@
 package mod.bespectacled.modernbetaforge.client.gui.screen;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -20,7 +19,6 @@ import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.logging.log4j.Level;
 import org.lwjgl.input.Keyboard;
 
@@ -30,7 +28,6 @@ import com.google.common.collect.HashBiMap;
 import com.google.common.primitives.Floats;
 import com.google.common.primitives.Ints;
 
-import lumien.simpledimensions.client.gui.GuiCreateDimension;
 import mod.bespectacled.modernbetaforge.ModernBeta;
 import mod.bespectacled.modernbetaforge.api.client.gui.GuiPredicate;
 import mod.bespectacled.modernbetaforge.api.client.property.GuiProperty;
@@ -1271,28 +1268,17 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
         this.previewSettings = previewSettings;
     }
     
-    public void setWorldSeed(String seed) {
+    public void setWorldSeed(String worldSeed) {
         if (this.openedBySimpleDimensions()) {
-            try {
-                GuiCreateDimension createDimensionScreen = (SimpleDimensionsGuiCreateDimension)this.parent;
-                Field worldSeedField = getSimpleDimensionSeedField();
-                
-                if (worldSeedField != null) {
-                    worldSeedField.setAccessible(true);
-                    worldSeedField.set(createDimensionScreen, seed);
-                }
-            } catch (Exception e) {
-                ModernBeta.log(Level.ERROR, "Couldn't access Simple Dimensions' world seed field!");
-                ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
-            }
+            ((SimpleDimensionsGuiCreateDimension)this.parent).setWorldSeed(worldSeed);
         } else if (this.parent instanceof GuiCreateWorld) {
-            ((GuiCreateWorld)this.parent).worldSeed = seed;
+            ((GuiCreateWorld)this.parent).worldSeed = worldSeed;
         }
     }
     
     public void setGeneratorSettings() {
         if (this.openedBySimpleDimensions()) {
-            ((SimpleDimensionsGuiCreateDimension)this.parent).chunkProviderSettingsJson = this.settings.toString();
+            ((SimpleDimensionsGuiCreateDimension)this.parent).setGeneratorSettings(this.settings.toString());
         } else if (this.parent instanceof GuiCreateWorld) {
             ((GuiCreateWorld)this.parent).chunkProviderSettingsJson = this.settings.toString();
         }
@@ -1300,18 +1286,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     
     public String getWorldSeed() {
         if (this.openedBySimpleDimensions()) {
-            try {
-                GuiCreateDimension createDimensionScreen = (SimpleDimensionsGuiCreateDimension)this.parent;
-                Field worldSeedField = getSimpleDimensionSeedField();
-                
-                if (worldSeedField != null) {
-                    worldSeedField.setAccessible(true);
-                    return (String)worldSeedField.get(createDimensionScreen);
-                }
-            } catch (Exception e) {
-                ModernBeta.log(Level.ERROR, "Couldn't access Simple Dimensions' world seed field!");
-                ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
-            }
+            return ((SimpleDimensionsGuiCreateDimension)this.parent).getWorldSeed();
         } else if (this.parent instanceof GuiCreateWorld) {
             return ((GuiCreateWorld)this.parent).worldSeed;
         }
@@ -1321,7 +1296,7 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
     
     public String getGeneratorSettings() {
         if (this.openedBySimpleDimensions()) {
-            return ((SimpleDimensionsGuiCreateDimension)this.parent).chunkProviderSettingsJson;
+            return ((SimpleDimensionsGuiCreateDimension)this.parent).getGeneratorSettings();
         } else if (this.parent instanceof GuiCreateWorld) {
             return ((GuiCreateWorld)this.parent).chunkProviderSettingsJson;
         }
@@ -3046,20 +3021,6 @@ public class GuiScreenCustomizeWorld extends GuiScreen implements GuiSlider.Form
         bigDecimal = bigDecimal.setScale(1, RoundingMode.HALF_UP);
         
         return bigDecimal.floatValue();
-    }
-    
-    private static Field getSimpleDimensionSeedField() {
-        Field[] fields = GuiCreateDimension.class.getDeclaredFields();
-        
-        for (Field field : fields) {
-            String name = field.getName();
-            
-            if (name.equals("worldSeed") || name.equals("field_146329_I")) {
-                return field;
-            }
-        }
-        
-        return null;
     }
     
     public class NameFormatterPropertyVisitor implements FormattedPropertyVisitor {

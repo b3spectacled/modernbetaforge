@@ -1,8 +1,13 @@
 package mod.bespectacled.modernbetaforge.compat.simpledimensions;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.logging.log4j.Level;
 
 import lumien.simpledimensions.client.gui.GuiCreateDimension;
+import mod.bespectacled.modernbetaforge.ModernBeta;
 import mod.bespectacled.modernbetaforge.client.gui.screen.GuiScreenCustomizeWorld;
 import mod.bespectacled.modernbetaforge.compat.ModCompat;
 import mod.bespectacled.modernbetaforge.compat.cubicchunks.CompatCubicChunks;
@@ -15,6 +20,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 public class SimpleDimensionsGuiCreateDimension extends GuiCreateDimension {
+    private static Field worldSeedField;
+    
     private int selectedIndex;
     
     public SimpleDimensionsGuiCreateDimension(Gui gui) {
@@ -24,6 +31,48 @@ public class SimpleDimensionsGuiCreateDimension extends GuiCreateDimension {
     @Override
     public void onGuiClosed() {
         super.onGuiClosed();
+    }
+    
+    public String getWorldSeed() {
+        try {
+            if (worldSeedField == null) {
+                worldSeedField = getSimpleDimensionSeedField();
+            }
+            
+            if (worldSeedField != null) {
+                worldSeedField.setAccessible(true);
+                return (String)worldSeedField.get((GuiCreateDimension)this);
+            }
+        } catch (Exception e) {
+            ModernBeta.log(Level.ERROR, "Couldn't access Simple Dimensions' world seed field!");
+            ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
+        }
+        
+        return "";
+    }
+    
+    public String getGeneratorSettings() {
+        return this.chunkProviderSettingsJson;
+    }
+    
+    public void setWorldSeed(String worldSeed) {
+        try {
+            if (worldSeedField == null) {
+                worldSeedField = getSimpleDimensionSeedField();
+            }
+            
+            if (worldSeedField != null) {
+                worldSeedField.setAccessible(true);
+                worldSeedField.set((GuiCreateDimension)this, worldSeed);
+            }
+        } catch (Exception e) {
+            ModernBeta.log(Level.ERROR, "Couldn't access Simple Dimensions' world seed field!");
+            ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
+        }
+    }
+    
+    public void setGeneratorSettings(String generatorSettings) {
+        this.chunkProviderSettingsJson = generatorSettings;
     }
 
     @Override
@@ -59,6 +108,20 @@ public class SimpleDimensionsGuiCreateDimension extends GuiCreateDimension {
         return worldtype != null && worldtype.canBeCreated() ?
             (worldtype == WorldType.DEBUG_ALL_BLOCK_STATES ? isShiftKeyDown() : true) :
             false;
+    }
+
+    private static Field getSimpleDimensionSeedField() {
+        Field[] fields = GuiCreateDimension.class.getDeclaredFields();
+        
+        for (Field field : fields) {
+            String name = field.getName();
+            
+            if (name.equals("worldSeed") || name.equals("field_146329_I")) {
+                return field;
+            }
+        }
+        
+        return null;
     }
     
 }
