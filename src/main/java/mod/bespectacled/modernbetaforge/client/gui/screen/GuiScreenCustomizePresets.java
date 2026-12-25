@@ -16,6 +16,7 @@ import mod.bespectacled.modernbetaforge.client.gui.GuiColors;
 import mod.bespectacled.modernbetaforge.client.gui.GuiCustomizePresetsDataHandler;
 import mod.bespectacled.modernbetaforge.client.gui.GuiCustomizePresetsDataHandler.PresetData;
 import mod.bespectacled.modernbetaforge.client.gui.GuiUtil;
+import mod.bespectacled.modernbetaforge.client.gui.element.GuiBoundsChecker;
 import mod.bespectacled.modernbetaforge.client.gui.element.GuiButtonIcon;
 import mod.bespectacled.modernbetaforge.client.gui.modal.GuiModalPreset;
 import mod.bespectacled.modernbetaforge.client.gui.modal.GuiModalPreset.IconTexture;
@@ -26,6 +27,7 @@ import mod.bespectacled.modernbetaforge.util.ExecutorWrapper;
 import mod.bespectacled.modernbetaforge.util.SoundUtil;
 import mod.bespectacled.modernbetaforge.world.setting.ModernBetaGeneratorSettings;
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiSlot;
@@ -57,6 +59,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
     private static final int MAX_PRESET_LINE_LEN = 188;
     private static final int BUTTON_LARGE_WIDTH = 164;
     private static final int TEXTBOX_PADDING = 100;
+    private static final int LARGE_PREVIEW_WIDTH = 128;
     
     private static final int GUI_ID_FILTER = 0;
     private static final int GUI_ID_SELECT = 1;
@@ -69,6 +72,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
     private static final int GUI_ID_PASTE = 8;
     
     private static final long BUTTON_WAIT_TIME = 150L;
+    private static final long ICON_WAIT_TIME = 500L;
     
     private final GuiScreenCustomizeWorld parent;
     private final FilterType filterType;
@@ -92,9 +96,11 @@ public class GuiScreenCustomizePresets extends GuiScreen {
     private String shareText;
     private int hoveredElement;
     private int amountScrolled;
+    private boolean hoveredIcon;
     private boolean isFocused;
     private long copiedTime;
     private long pastedTime;
+    private long hoveredIconTime;
     
     public GuiScreenCustomizePresets(GuiScreenCustomizeWorld parent) {
         this(parent, ModernBetaConfig.guiOptions.defaultPresetFilter, -1, 0);
@@ -208,6 +214,24 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             tooltips.addAll(desc);
             
             this.drawHoveringText(tooltips, mouseX, mouseY);
+        }
+        
+        if (hoveredInfo != null) {
+            boolean prevHoveredIcon = this.hoveredIcon;
+            this.hoveredIcon = hoveredInfo.iconBounds.inBounds(mouseX, mouseY);
+            
+            if (prevHoveredIcon != this.hoveredIcon) {
+                this.hoveredIconTime = System.currentTimeMillis();
+            }
+            
+            if (this.hoveredIcon && System.currentTimeMillis() - this.hoveredIconTime > ICON_WAIT_TIME && ModernBetaConfig.guiOptions.displayPresetIconPreview) {
+                IconTexture icon = this.presets.get(this.hoveredElement).icon;
+                int iconX = this.width / 2 - LARGE_PREVIEW_WIDTH / 2;
+                int iconY = this.height / 2 - LARGE_PREVIEW_WIDTH / 2;
+
+                Gui.drawRect(0, 0, this.width, this.height, Integer.MIN_VALUE);
+                this.list.blitIcon(iconX, iconY, LARGE_PREVIEW_WIDTH, LARGE_PREVIEW_WIDTH, icon);
+            }
         }
     }
     
@@ -461,6 +485,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
         private static final int SLOT_TEXT_DESC_PADDING_Y = 13;
         
         private final GuiScreenCustomizePresets parent;
+        
         public int selected;
         
         public ListPreset(GuiScreenCustomizePresets parent, int selected) {
@@ -514,10 +539,8 @@ public class GuiScreenCustomizePresets extends GuiScreen {
 
             if (inListBounds && inSlotBounds && listMouseY >= 0 && element < this.getSize()) {
                 this.parent.hoveredElement = element;
-                
             } else {
                 this.parent.hoveredElement = -1;
-                
             }
         }
         
@@ -623,7 +646,8 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             }
             
             // Render preset icon
-            this.blitIcon(iconX, iconY, info.icon());
+            this.blitIcon(iconX, iconY, SLOT_HEIGHT, SLOT_HEIGHT, info.icon());
+            info.iconBounds.updateBounds(iconX, iconY, SLOT_HEIGHT, SLOT_HEIGHT);
             
             // Render preset name
             this.parent.fontRenderer.drawString(name, nameX, nameY, nameColor);
@@ -635,11 +659,16 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             }
         }
 
-        private void blitIcon(int x, int y, IconTexture icon) {
-            this.parent.drawHorizontalLine(x - 1, x + SLOT_HEIGHT, y - 1, GuiColors.ARGB_GREY_224);
-            this.parent.drawHorizontalLine(x - 1, x + SLOT_HEIGHT, y + SLOT_HEIGHT, GuiColors.ARGB_GREY_160);
-            this.parent.drawVerticalLine(x - 1, y - 1, y + SLOT_HEIGHT, GuiColors.ARGB_GREY_224);
-            this.parent.drawVerticalLine(x + SLOT_HEIGHT, y - 1, y + SLOT_HEIGHT, GuiColors.ARGB_GREY_160);
+        private void blitIcon(int x, int y, int width, int height, IconTexture icon) {
+            int iconL = x;
+            int iconR = x + width;
+            int iconT = y;
+            int iconB = y + height;
+            
+            this.parent.drawHorizontalLine(iconL - 1, iconR, iconT - 1, GuiColors.ARGB_GREY_224);
+            this.parent.drawHorizontalLine(iconL - 1, iconR, iconB, GuiColors.ARGB_GREY_160);
+            this.parent.drawVerticalLine(iconL - 1, iconT - 1, iconB, GuiColors.ARGB_GREY_224);
+            this.parent.drawVerticalLine(iconR, iconT - 1, iconB, GuiColors.ARGB_GREY_160);
             
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
             
@@ -658,10 +687,10 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             BufferBuilder bufferBuilder = tessellator.getBuffer();
             
             bufferBuilder.begin(7, DefaultVertexFormats.POSITION_TEX);
-            bufferBuilder.pos(x + 0, y + SLOT_HEIGHT, 0.0).tex(icon.u, icon.v + icon.h).endVertex();
-            bufferBuilder.pos(x + SLOT_HEIGHT, y + SLOT_HEIGHT, 0.0).tex(icon.u + icon.w, icon.v + icon.h).endVertex();
-            bufferBuilder.pos(x + SLOT_HEIGHT, y + 0, 0.0).tex(icon.u + icon.w, icon.v).endVertex();
-            bufferBuilder.pos(x + 0, y + 0, 0.0).tex(icon.u, icon.v).endVertex();
+            bufferBuilder.pos(iconL, iconB, 0.0).tex(icon.u, icon.v + icon.h).endVertex();
+            bufferBuilder.pos(iconR, iconB, 0.0).tex(icon.u + icon.w, icon.v + icon.h).endVertex();
+            bufferBuilder.pos(iconR, iconT, 0.0).tex(icon.u + icon.w, icon.v).endVertex();
+            bufferBuilder.pos(iconL, iconT, 0.0).tex(icon.u, icon.v).endVertex();
             
             tessellator.draw();
         }
@@ -674,6 +703,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
         public final IconTexture icon;
         public final ModernBetaGeneratorSettings.Factory settings;
         public final boolean custom;
+        public final GuiBoundsChecker iconBounds;
         
         public Info() {
             this("", "",  null, null, false);
@@ -685,6 +715,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             this.icon = icon;
             this.settings = factory;
             this.custom = custom;
+            this.iconBounds = new GuiBoundsChecker();
         }
         
         public IconTexture icon() {
