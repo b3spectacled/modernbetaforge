@@ -9,6 +9,10 @@ import java.util.zip.GZIPOutputStream;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.logging.log4j.Level;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.TypeAdapter;
+
 import io.netty.buffer.ByteBuf;
 import mod.bespectacled.modernbetaforge.ModernBeta;
 import mod.bespectacled.modernbetaforge.api.registry.ModernBetaRegistries;
@@ -25,6 +29,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 public class WorldInfoMessage implements IMessage {
     public static final WorldInfoMessage EMPTY = new WorldInfoMessage(0L, "");
+    private static final TypeAdapter<JsonElement> JSON_ADAPTER = new Gson().getAdapter(JsonElement.class);
     
     private static final int BYTE_BUFFER_LEN = 2048;
     private static final String UTF_8 = "UTF-8";
@@ -127,23 +132,39 @@ public class WorldInfoMessage implements IMessage {
                 
                 // Assume sendWorldInfo is true, if seed is not the default 0L
                 if (message.seed != 0L) {
-                    ModernBetaGeneratorSettings settings = ModernBetaGeneratorSettings.build(message.settings);
+                    String messageSettings = message.settings;
                     
-                    BiomeSource biomeSource = ModernBetaRegistries.BIOME_SOURCE
-                        .get(settings.biomeSource)
-                        .apply(message.seed, settings);
+                    if (isValid(messageSettings)) {
+                        ModernBetaGeneratorSettings settings = ModernBetaGeneratorSettings.build(messageSettings);
+                        
+                        BiomeSource biomeSource = ModernBetaRegistries.BIOME_SOURCE
+                            .get(settings.biomeSource)
+                            .apply(message.seed, settings);
 
-                    if (biomeSource instanceof ClimateSampler && ModernBetaConfig.visualOptions.useBetaBiomeColors) {
-                        BetaColorSampler.INSTANCE.setClimateSampler((ClimateSampler)biomeSource, settings.snowLineOffset);
-                    }
-                    
-                    if (biomeSource instanceof SkyClimateSampler && ModernBetaConfig.visualOptions.useBetaSkyColors) {
-                        BetaColorSampler.INSTANCE.setSkyClimateSampler((SkyClimateSampler)biomeSource);
+                        if (biomeSource instanceof ClimateSampler && ModernBetaConfig.visualOptions.useBetaBiomeColors) {
+                            BetaColorSampler.INSTANCE.setClimateSampler((ClimateSampler)biomeSource, settings.snowLineOffset);
+                        }
+                        
+                        if (biomeSource instanceof SkyClimateSampler && ModernBetaConfig.visualOptions.useBetaSkyColors) {
+                            BetaColorSampler.INSTANCE.setSkyClimateSampler((SkyClimateSampler)biomeSource);
+                        }
                     }
                 }
             });
 
             return null;
         }
+    }
+    
+    private static boolean isValid(String json) {
+        try {
+            JSON_ADAPTER.fromJson(json);
+        } catch (Exception e) {
+            ModernBeta.log(Level.ERROR, String.format("Generator options string received from sever is not valid JSON!"));
+            ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
+            return false;
+        }
+        
+        return true;
     }
 }
