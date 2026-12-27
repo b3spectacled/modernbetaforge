@@ -186,12 +186,14 @@ public class GuiScreenCustomizePresets extends GuiScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         Info hoveredInfo = this.hoveredElement >= 0 ? this.presets.get(this.hoveredElement) : null;
+        int centerX = this.width / 2;
+        int centerY = this.height / 2;
         
         this.drawDefaultBackground();
         this.list.drawScreen(mouseX, mouseY, partialTicks);
         super.drawScreen(mouseX, mouseY, partialTicks);
         
-        this.drawCenteredString(this.fontRenderer, this.title, this.width / 2, 12, GuiColors.RGB_WHITE);
+        this.drawCenteredString(this.fontRenderer, this.title, centerX, 12, GuiColors.RGB_WHITE);
         this.drawString(this.fontRenderer, this.shareText, TEXTBOX_PADDING / 2, 30, GuiColors.RGB_GREY_160);
         this.fieldExport.drawTextBox();
         
@@ -224,13 +226,46 @@ public class GuiScreenCustomizePresets extends GuiScreen {
                 this.hoveredIconTime = System.currentTimeMillis();
             }
             
-            if (this.hoveredIcon && System.currentTimeMillis() - this.hoveredIconTime > ICON_WAIT_TIME && ModernBetaConfig.guiOptions.displayPresetIconPreview) {
-                IconTexture icon = this.presets.get(this.hoveredElement).icon;
-                int iconX = this.width / 2 - LARGE_PREVIEW_WIDTH / 2;
-                int iconY = this.height / 2 - LARGE_PREVIEW_WIDTH / 2;
+            if (this.hoveredIcon && System.currentTimeMillis() - this.hoveredIconTime > ICON_WAIT_TIME && ModernBetaConfig.guiOptions.displayPresetPreview) {
+                IconTexture icon = hoveredInfo.icon;
+                
+                String name = hoveredInfo.name;
+                String addedBy = I18n.format(PREFIX + "addedBy") + ":";
+                String namespace = hoveredInfo.registryKey != null ? hoveredInfo.registryKey.getNamespace() : I18n.format(PREFIX_FILTER + ".custom");
+                
+                int nameWidth = this.fontRenderer.getStringWidth(name);
+                int addedByWidth = this.fontRenderer.getStringWidth(addedBy);
+                int namespaceWidth = this.fontRenderer.getStringWidth(namespace);
+                
+                int iconX = centerX - LARGE_PREVIEW_WIDTH / 2;
+                int iconY = centerY - LARGE_PREVIEW_WIDTH / 2;
+                
+                int textX = centerX;
+                int textY0 = iconY + LARGE_PREVIEW_WIDTH + GuiUtil.BUTTON_SPACE + 1;
+                int textY1 = textY0 + this.fontRenderer.FONT_HEIGHT + 2;
+                int textNameY = iconY - this.fontRenderer.FONT_HEIGHT - GuiUtil.BUTTON_SPACE;
+                
+                int boxP = 10;
+                int boxW = Math.max(LARGE_PREVIEW_WIDTH + 2, Math.max(nameWidth, Math.max(addedByWidth,namespaceWidth))) + boxP + 2;
+                int boxH = (textY1 + this.fontRenderer.FONT_HEIGHT) - textNameY + boxP;
+                
+                int boxL = centerX - boxW / 2;
+                int boxR = centerX + boxW / 2;
+                int boxT = textNameY - boxP / 2;
+                int boxB = boxT + boxH - 2;
 
                 Gui.drawRect(0, 0, this.width, this.height, Integer.MIN_VALUE);
+                Gui.drawRect(boxL, boxT, boxR, boxB, GuiColors.ARGB_TRANS_GREY_200_000);
+                
+                this.drawHorizontalLine(boxL - 1, boxR, boxT - 1, GuiColors.ARGB_GREY_160);
+                this.drawHorizontalLine(boxL - 1, boxR, boxB, GuiColors.ARGB_GREY_096);
+                this.drawVerticalLine(boxL - 1, boxT - 1, boxB, GuiColors.ARGB_GREY_160);
+                this.drawVerticalLine(boxR, boxT - 1, boxB, GuiColors.ARGB_GREY_096);
+                
+                this.drawCenteredString(this.fontRenderer, name, textX, textNameY, GuiColors.RGB_LIGHT_YELLOW);
                 this.list.blitIcon(iconX, iconY, LARGE_PREVIEW_WIDTH, LARGE_PREVIEW_WIDTH, icon);
+                this.drawCenteredString(this.fontRenderer, addedBy, textX, textY0, GuiColors.RGB_WHITE);
+                this.drawCenteredString(this.fontRenderer, TextFormatting.AQUA + namespace, textX, textY1, GuiColors.RGB_WHITE);
             }
         }
     }
@@ -405,7 +440,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             texture = new IconTexture(GuiCustomizePreset.formatTexture(key));
             factory = ModernBetaGeneratorSettings.Factory.jsonToFactory(preset.settings);
             
-            presets.add(new Info(name, desc, texture, factory, false));
+            presets.add(new Info(key, name, desc, texture, factory));
         }
     
         if (filterType == FilterType.ALL || filterType == FilterType.CUSTOM) {
@@ -415,7 +450,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
                 texture = GuiModalPreset.getIconTexture(presetData.icon);
                 factory = ModernBetaGeneratorSettings.Factory.jsonToFactory(presetData.settings);
                 
-                presets.add(new Info(name, desc, texture, factory, true));
+                presets.add(new Info(null, name, desc, texture, factory));
             }
         }
         
@@ -448,7 +483,7 @@ public class GuiScreenCustomizePresets extends GuiScreen {
     }
 
     private void updateButtonValidity() {
-        boolean editable = this.list.selected > -1 && this.presets.get(this.list.selected).custom;
+        boolean editable = this.list.selected > -1 && this.presets.get(this.list.selected).registryKey == null;
         
         this.buttonSave.enabled = this.isFocused;
         this.buttonEdit.enabled = this.isFocused && editable;
@@ -698,23 +733,23 @@ public class GuiScreenCustomizePresets extends GuiScreen {
     
     @SideOnly(Side.CLIENT)
     private static class Info {
+        public final ResourceLocation registryKey;
         public final String name;
         public final String desc;
         public final IconTexture icon;
         public final ModernBetaGeneratorSettings.Factory settings;
-        public final boolean custom;
         public final GuiBoundsChecker iconBounds;
         
         public Info() {
-            this("", "",  null, null, false);
+            this(null, "", "",  null, null);
         }
         
-        public Info(String name, String desc, IconTexture icon, ModernBetaGeneratorSettings.Factory factory, boolean custom) {
-            this.name = name;
-            this.desc = desc;
+        public Info(ResourceLocation registryKey, String name, String desc, IconTexture icon, ModernBetaGeneratorSettings.Factory factory) {
+            this.registryKey = registryKey;
+            this.name = name.trim();
+            this.desc = desc.trim();
             this.icon = icon;
             this.settings = factory;
-            this.custom = custom;
             this.iconBounds = new GuiBoundsChecker();
         }
         

@@ -88,6 +88,12 @@ public class MathUtil {
         return convertARGBComponentsToInt(255, (int)(rgb.x * 255.0), (int)(rgb.y * 255.0), (int)(rgb.z * 255.0));
     }
     
+    public static int convertARGBtoRGB(int color) {
+        Vector4f argb = convertARGBIntToVector4f(color);
+        
+        return convertRGBComponentsToInt((int)(argb.x * 255.0), (int)(argb.y * 255.0), (int)(argb.z * 255.0));
+    }
+    
     public static int lerpARGBColor(int color, int target, double delta) {
         Vector4f colorVec = convertARGBIntToVector4f(color);
         Vector4f targetVec = convertARGBIntToVector4f(target);

@@ -30,6 +30,7 @@ createWorld.customize.presets.modernbetaforge.delete.confirm=Delete this preset?
 createWorld.customize.presets.modernbetaforge.overwrite.confirm=Preset already exists. Overwrite?
 createWorld.customize.presets.modernbetaforge.copy=Copy Preset
 createWorld.customize.presets.modernbetaforge.paste=Paste Preset
+createWorld.customize.presets.modernbetaforge.addedBy=Added by
 
 # Preview
 createWorld.customize.preview.modernbetaforge.preview=Preview
@@ -799,7 +800,7 @@ createWorld.customize.custom.preset.modernbetaforge.classic_infdev_227=Classic I
 createWorld.customize.custom.preset.modernbetaforge.classic_infdev_415=Classic Infdev 20100415
 createWorld.customize.custom.preset.modernbetaforge.classic_infdev_420=Classic Infdev 20100420
 createWorld.customize.custom.preset.modernbetaforge.classic_infdev_611=Classic Infdev 20100611
-createWorld.customize.custom.preset.modernbetaforge.classic_indev_island=Classic Indev 20100223 Island 
+createWorld.customize.custom.preset.modernbetaforge.classic_indev_island=Classic Indev 20100223 Island
 createWorld.customize.custom.preset.modernbetaforge.classic_0_0_23a=Classic 0.0.23a
 createWorld.customize.custom.preset.modernbetaforge.classic_skylands=Classic Skylands
 createWorld.customize.custom.preset.modernbetaforge.beta_skylands=Modern Beta Skylands
@@ -889,7 +890,7 @@ modernbetaforge.general.guioptions.usemenusforbasicsettings=Menus for Basic Sett
 modernbetaforge.general.guioptions.displaynavbuttons=Display World Customization Nav Buttons
 modernbetaforge.general.guioptions.displaysettingsconfirmation=Display Settings Confirmation Screen
 modernbetaforge.general.guioptions.displaypreviewelevationbar=Display Preview Elevation Bar
-modernbetaforge.general.guioptions.displaypreseticonpreview=Display Preset Icon Preview
+modernbetaforge.general.guioptions.displaypresetpreview=Display World Preset Preview
 
 modernbetaforge.general.generatoroptions.biomeswithcustomsurfaces=Biomes with Custom Surfaces
 modernbetaforge.general.generatoroptions.saveindevlevels=Save Indev Levels

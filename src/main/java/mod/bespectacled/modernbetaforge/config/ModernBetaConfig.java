@@ -68,10 +68,10 @@ public class ModernBetaConfig {
         public boolean displayPreviewElevationBar = true;
         
         @Comment({
-            "Display world preset icon on hover in the world presets screen."
+            "Display world preset preview and additional information on hover in the world presets screen."
         })
         @RequiresWorldRestart
-        public boolean displayPresetIconPreview = false;
+        public boolean displayPresetPreview = true;
     }
     
     public static class CategoryGenerator {
