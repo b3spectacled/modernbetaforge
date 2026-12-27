@@ -29,14 +29,14 @@ public class PlayerEventHandler {
     public void onPlayerEventPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         EntityPlayerMP player = (EntityPlayerMP)event.player;
         
-        ModernBeta.log(Level.DEBUG, "Firing PlayerLoggedInEvent..");
-        ModernBeta.log(Level.DEBUG, "Is single player: " + player.server.isSinglePlayer());
+        ModernBeta.log(Level.DEBUG, "[PlayerEvent] Firing PlayerLoggedInEvent..");
+        ModernBeta.log(Level.DEBUG, "[PlayerEvent] Is single player: " + player.server.isSinglePlayer());
         this.sendMessages(player);
     }
     
     @SubscribeEvent
     public void onPlayerEventPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        ModernBeta.log(Level.DEBUG, "Firing PlayerChangedDimensionEvent..");
+        ModernBeta.log(Level.DEBUG, "[PlayerEvent] Firing PlayerChangedDimensionEvent..");
         this.sendMessages((EntityPlayerMP)event.player);
     }
     
@@ -47,26 +47,20 @@ public class PlayerEventHandler {
         IChunkGenerator chunkGenerator = worldServer.getChunkProvider().chunkGenerator;
         
         if (!(worldServer.getWorldType() instanceof ModernBetaWorldType)) {
-            ModernBeta.log(Level.DEBUG, "Not a Modern Beta world..");
+            ModernBeta.log(Level.DEBUG, "[PlayerEvent] Not a Modern Beta world..");
             return;
         }
         
         if (!isSinglePlayer) {
             // Send world info
-            if (biomeProvider instanceof ModernBetaBiomeProvider) {
+            if (biomeProvider instanceof ModernBetaBiomeProvider && ModernBetaConfig.serverOptions.sendWorldInfo) {
                 String generatorOptions = worldServer.getWorldInfo().getGeneratorOptions();
                 
-                // Sanitize generator options string
+                // Sanitize generator options string and check string length
                 generatorOptions = ModernBetaGeneratorSettings.Factory.jsonToFactory(generatorOptions).toString();
+                generatorOptions = generatorOptions.length() < ModernBetaGeneratorSettings.MAX_PRESET_LENGTH ? generatorOptions : "";
                 
-                // Sanity check generator settings string length
-                WorldInfoMessage message = ModernBetaConfig.serverOptions.sendWorldInfo ?
-                    new WorldInfoMessage(
-                        worldServer.getSeed(),
-                        generatorOptions.length() < ModernBetaGeneratorSettings.MAX_PRESET_LENGTH ? generatorOptions : ""
-                    ) : WorldInfoMessage.EMPTY;
-                
-                ModernBetaPacketHandler.INSTANCE.sendTo(message, player);
+                ModernBetaPacketHandler.INSTANCE.sendTo(new WorldInfoMessage(worldServer.getSeed(), generatorOptions), player);
             }
             
             // Send cloud height

@@ -13,6 +13,7 @@ import mod.bespectacled.modernbetaforge.command.CommandLocateBiome;
 import mod.bespectacled.modernbetaforge.command.CommandLocateStructure;
 import mod.bespectacled.modernbetaforge.command.CommandSetGeneratorSetting;
 import mod.bespectacled.modernbetaforge.compat.ModCompat;
+import mod.bespectacled.modernbetaforge.event.ChunkWatchEventHandler;
 import mod.bespectacled.modernbetaforge.event.PlayerEventHandler;
 import mod.bespectacled.modernbetaforge.event.WorldEventHandler;
 import mod.bespectacled.modernbetaforge.network.ModernBetaPacketHandler;
@@ -84,6 +85,7 @@ public class ModernBeta {
         ModernBetaModRegistry.INSTANCE.register(MODID, DATA_VERSION);
         MinecraftForge.EVENT_BUS.register(new WorldEventHandler());
         MinecraftForge.EVENT_BUS.register(new PlayerEventHandler());
+        MinecraftForge.EVENT_BUS.register(new ChunkWatchEventHandler());
         
         ModernBetaBuiltInRegistries.registerChunkSources();
         ModernBetaBuiltInRegistries.registerBiomeSources();
