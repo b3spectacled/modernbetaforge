@@ -228,10 +228,13 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             
             if (this.hoveredIcon && System.currentTimeMillis() - this.hoveredIconTime > ICON_WAIT_TIME && ModernBetaConfig.guiOptions.displayPresetPreview) {
                 IconTexture icon = hoveredInfo.icon;
+                String namespaceKey = hoveredInfo.registryKey != null ? "createWorld.customize.custom." + hoveredInfo.registryKey.getNamespace() : "";
                 
                 String name = hoveredInfo.name;
                 String addedBy = I18n.format(PREFIX + "addedBy") + ":";
-                String namespace = hoveredInfo.registryKey != null ? hoveredInfo.registryKey.getNamespace() : I18n.format(PREFIX_FILTER + ".custom");
+                String namespace = hoveredInfo.registryKey != null ?
+                    I18n.hasKey(namespaceKey) ? I18n.format(namespaceKey) : hoveredInfo.registryKey.getNamespace() :
+                    I18n.format(PREFIX_FILTER + ".custom");
                 
                 int nameWidth = this.fontRenderer.getStringWidth(name);
                 int addedByWidth = this.fontRenderer.getStringWidth(addedBy);
