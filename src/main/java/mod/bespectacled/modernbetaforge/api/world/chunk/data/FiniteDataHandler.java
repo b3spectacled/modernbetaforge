@@ -66,11 +66,9 @@ public class FiniteDataHandler {
             
             oos.writeObject(this.finiteData);
             saved = true;
-            
         } catch (Exception e) {
             ModernBeta.log(Level.ERROR, String.format("Level file '%s' couldn't be saved!", FILE_NAME));
             ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
-            
         }
         
         return saved;
@@ -94,7 +92,6 @@ public class FiniteDataHandler {
             
             this.finiteData = (FiniteData)ois.readObject();
             levelDataContainer = this.finiteData.getLevelData(levelWidth, levelHeight, levelLength);
-            
         } catch (Exception e) {
             levelDataContainer = new LevelDataContainer(levelWidth, levelHeight, levelLength);
             

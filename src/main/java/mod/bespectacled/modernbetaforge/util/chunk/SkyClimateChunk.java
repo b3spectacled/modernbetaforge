@@ -1,8 +1,11 @@
 package mod.bespectacled.modernbetaforge.util.chunk;
 
+import java.io.Serializable;
 import java.util.function.BiFunction;
 
-public class SkyClimateChunk {
+public class SkyClimateChunk implements Serializable {
+    private static final long serialVersionUID = -7109749840547690531L;
+    
     private final double temps[] = new double[256];
     
     public SkyClimateChunk(int chunkX, int chunkZ, BiFunction<Integer, Integer, Double> chunkFunc) {
