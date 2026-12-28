@@ -106,7 +106,7 @@ public class ChunkCache<T> {
     
     private T createChunk(long key, int chunkX, int chunkZ) {
         // Ensure cache size remains below capacity
-        if (this.evictOldChunks && this.chunkMap.size() >= this.capacity) {
+        if (this.evictOldChunks && this.chunkMap.size() > this.capacity) {
             this.chunkMap.removeFirst();
         }
         

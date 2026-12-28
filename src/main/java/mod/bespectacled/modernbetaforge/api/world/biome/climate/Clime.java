@@ -1,6 +1,10 @@
 package mod.bespectacled.modernbetaforge.api.world.biome.climate;
 
-public class Clime {
+import java.io.Serializable;
+
+public class Clime implements Serializable {
+    private static final long serialVersionUID = -5491610027490804305L;
+    
     private final float temp;
     private final float rain;
     

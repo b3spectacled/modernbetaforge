@@ -53,14 +53,16 @@ public class PlayerEventHandler {
         
         if (!isSinglePlayer) {
             // Send world info
-            if (biomeProvider instanceof ModernBetaBiomeProvider && ModernBetaConfig.serverOptions.sendWorldInfo) {
-                String generatorOptions = worldServer.getWorldInfo().getGeneratorOptions();
-                
-                // Sanitize generator options string and check string length
-                generatorOptions = ModernBetaGeneratorSettings.Factory.jsonToFactory(generatorOptions).toString();
-                generatorOptions = generatorOptions.length() < ModernBetaGeneratorSettings.MAX_PRESET_LENGTH ? generatorOptions : "";
-                
-                ModernBetaPacketHandler.INSTANCE.sendTo(new WorldInfoMessage(worldServer.getSeed(), generatorOptions), player);
+            if (biomeProvider instanceof ModernBetaBiomeProvider) {
+                if (ModernBetaConfig.serverOptions.sendWorldInfo) {
+                    String generatorOptions = worldServer.getWorldInfo().getGeneratorOptions();
+                    
+                    // Sanitize generator options string and check string length
+                    generatorOptions = ModernBetaGeneratorSettings.Factory.jsonToFactory(generatorOptions).toString();
+                    generatorOptions = generatorOptions.length() < ModernBetaGeneratorSettings.MAX_PRESET_LENGTH ? generatorOptions : "";
+                    
+                    ModernBetaPacketHandler.INSTANCE.sendTo(new WorldInfoMessage(worldServer.getSeed(), generatorOptions), player);
+                }
             }
             
             // Send cloud height

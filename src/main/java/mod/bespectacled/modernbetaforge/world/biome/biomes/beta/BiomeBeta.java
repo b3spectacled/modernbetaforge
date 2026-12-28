@@ -60,7 +60,7 @@ public abstract class BiomeBeta extends ModernBetaBiome {
     @SideOnly(Side.CLIENT)
     public int getSkyColorByTemp(float temp) {
         BlockPos blockPos = Minecraft.getMinecraft().player.getPosition();
-        
+
         if (BetaColorSampler.INSTANCE.canSampleSkyColor()) {
             return BetaColorSampler.INSTANCE.getSkyColor(blockPos);
         }

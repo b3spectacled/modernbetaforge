@@ -42,7 +42,7 @@ public class WorldInfoMessage implements IMessage {
         buf.writeLong(this.seed);
         
         byte[] bytes = CompressUtil.compress(this.settings);
-        ModernBeta.log(Level.DEBUG, "Compressed size: " + bytes.length);
+        ModernBeta.log(Level.DEBUG, "Compressed world info size: " + bytes.length);
         buf.writeBytes(bytes);
     }
     
@@ -52,7 +52,7 @@ public class WorldInfoMessage implements IMessage {
         
         byte[] bytes = new byte[buf.readableBytes()];
         buf.readBytes(bytes);
-        ModernBeta.log(Level.DEBUG, "Read size: " + bytes.length);
+        ModernBeta.log(Level.DEBUG, "Read world info size: " + bytes.length);
         this.settings = CompressUtil.decompress(bytes);
     }
    
@@ -87,17 +87,18 @@ public class WorldInfoMessage implements IMessage {
 
             return null;
         }
+        
+        private static boolean isValid(String json) {
+            try {
+                JSON_ADAPTER.fromJson(json);
+            } catch (Exception e) {
+                ModernBeta.log(Level.ERROR, String.format("Generator options string received from sever is not valid JSON!"));
+                ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
+                return false;
+            }
+            
+            return true;
+        }
     }
     
-    private static boolean isValid(String json) {
-        try {
-            JSON_ADAPTER.fromJson(json);
-        } catch (Exception e) {
-            ModernBeta.log(Level.ERROR, String.format("Generator options string received from sever is not valid JSON!"));
-            ModernBeta.log(Level.ERROR, "Error: " + ExceptionUtils.getStackTrace(e));
-            return false;
-        }
-        
-        return true;
-    }
 }
