@@ -688,12 +688,15 @@ public class GuiScreenCustomizePresets extends GuiScreen {
             info.iconBounds.updateBounds(iconX, iconY, SLOT_HEIGHT, SLOT_HEIGHT);
             
             // Render preset name
-            this.parent.fontRenderer.drawString(name, nameX, nameY, nameColor);
+            this.parent.fontRenderer.drawStringWithShadow(name, nameX, nameY, nameColor);
             
             // Render preset description, splitting if too long
             for (int i = 0; i < desc.size(); ++i) {
                 String line = desc.get(i);
-                this.parent.fontRenderer.drawString(line, x + SLOT_HEIGHT + SLOT_TEXT_PADDING_X, y + SLOT_PADDING_Y + SLOT_TEXT_DESC_PADDING_Y + i * (this.parent.fontRenderer.FONT_HEIGHT + 1), descColor);
+                int lineX = x + SLOT_HEIGHT + SLOT_TEXT_PADDING_X;
+                int lineY = y + SLOT_PADDING_Y + SLOT_TEXT_DESC_PADDING_Y + i * (this.parent.fontRenderer.FONT_HEIGHT + 1);
+                
+                this.parent.fontRenderer.drawStringWithShadow(line, lineX, lineY, descColor);
             }
         }
 

@@ -80,7 +80,7 @@ public class BetaColorSampler {
         
         Clime clime = this.climateSampler.get().sample(x, z);
         double temp = MathHelper.clamp(clime.temp() - getTempOffset(blockPos.getY(), this.snowLineOffset), 0.0, 1.0);
-        
+
         return ColorizerGrass.getGrassColor(temp, clime.rain());
     }
     
