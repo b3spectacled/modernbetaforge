@@ -10,12 +10,14 @@
     },
     "mixins": [
       "MixinBiomeDecorator",
+      "MixinChunk",
       "MixinMapGenScatteredFeatureStart",
       "MixinStructureVillagePiecesStart",
       "MixinWorldEntitySpawner",
       "MixinWorldProviderHell",
       "MixinMapGenStronghold",
       "MixinMapGenVillageStart",
+      "MixinSPacketChunkData",
       "MixinStructureVillagePiecesVillage",
       "MixinWorldGenTrees",
       "accessor.AccessorStructureStart",
@@ -24,8 +26,10 @@
       "accessor.AccessorMapGenBase"
     ],
     "client": [
+      "client.MixinChunkCache",
       "client.MixinEntityRenderer",
       "client.MixinGuiCreateWorld",
+      "client.MixinNetHandlerPlayClient",
       "client.MixinWorld",
       "client.accessor.AccessorEntityRenderer"
     ],

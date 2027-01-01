@@ -20,6 +20,7 @@ public class BetaColorSampler {
     private Optional<ClimateSampler> climateSampler;
     private Optional<SkyClimateSampler> skyClimateSampler;
     private int snowLineOffset;
+    private boolean receiveClimateInfo;
     
     private BetaColorSampler() {
         this.climateSampler = Optional.empty();
@@ -30,6 +31,7 @@ public class BetaColorSampler {
     public void resetClimateSamplers() {
         this.climateSampler = Optional.empty();
         this.skyClimateSampler = Optional.empty();
+        this.receiveClimateInfo = false;
     }
     
     public void setClimateSampler(ClimateSampler climateSampler) {
@@ -45,26 +47,32 @@ public class BetaColorSampler {
         this.skyClimateSampler = Optional.ofNullable(skyClimateSampler);
     }
     
+    public void setReceiveClimateInfo(boolean receiveClimateInfo) {
+        this.receiveClimateInfo = receiveClimateInfo;
+    }
+    
     public int getSkyColor(BlockPos blockPos) {
-        float temp = (float)this.skyClimateSampler.get().sampleSkyTemp(blockPos.getX(), blockPos.getZ());
-        temp /= 3F;
-        temp = MathHelper.clamp(temp, -1F, 1F);
+        float temp = this.skyClimateSampler.isPresent() ?
+            (float)this.skyClimateSampler.get().sampleSkyTemp(blockPos.getX(), blockPos.getZ()) :
+            0.5f;
         
-        return MathHelper.hsvToRGB(0.6222222F - temp * 0.05F, 0.5F + temp * 0.1F, 1.0F);
+        return getSkyColor(temp);
     }
     
     public int getGrassColor(BlockPos blockPos) {
-        Clime clime = this.climateSampler.get().sample(blockPos.getX(), blockPos.getZ());
-        double temp = MathHelper.clamp(clime.temp() - getTempOffset(blockPos.getY(), this.snowLineOffset), 0.0, 1.0);
+        Clime clime = this.climateSampler.isPresent() ?
+            this.climateSampler.get().sample(blockPos.getX(), blockPos.getZ()) :
+            Clime.DEFAULT;
 
-        return ColorizerGrass.getGrassColor(temp, clime.rain());
+        return getBiomeColor(clime, blockPos.getY(), this.snowLineOffset, ColorizerGrass::getGrassColor);
     }
     
     public int getFoliageColor(BlockPos blockPos) {
-        Clime clime = this.climateSampler.get().sample(blockPos.getX(), blockPos.getZ());
-        double temp = MathHelper.clamp(clime.temp() - getTempOffset(blockPos.getY(), this.snowLineOffset), 0.0, 1.0);
+        Clime clime = this.climateSampler.isPresent() ?
+            this.climateSampler.get().sample(blockPos.getX(), blockPos.getZ()) :
+            Clime.DEFAULT;
         
-        return ColorizerFoliage.getFoliageColor(temp, clime.rain());
+        return getBiomeColor(clime, blockPos.getY(), this.snowLineOffset, ColorizerFoliage::getFoliageColor);
     }
     
     public int getTallGrassColor(BlockPos blockPos) {
@@ -78,18 +86,36 @@ public class BetaColorSampler {
         y = (int) ((long) y + (shift >> 19 & 31L));
         z = (int) ((long) z + (shift >> 24 & 31L));
         
-        Clime clime = this.climateSampler.get().sample(x, z);
-        double temp = MathHelper.clamp(clime.temp() - getTempOffset(blockPos.getY(), this.snowLineOffset), 0.0, 1.0);
+        Clime clime = this.climateSampler.isPresent() ?
+            this.climateSampler.get().sample(blockPos.getX(), blockPos.getZ()) :
+            Clime.DEFAULT;
 
-        return ColorizerGrass.getGrassColor(temp, clime.rain());
+        return getBiomeColor(clime, blockPos.getY(), this.snowLineOffset, ColorizerGrass::getGrassColor);
     }
     
     public boolean canSampleBiomeColor() {
-        return this.climateSampler.isPresent() && this.climateSampler.get().sampleBiomeColor();
+        return this.receiveClimateInfo || this.climateSampler.isPresent() && this.climateSampler.get().sampleBiomeColor();
     }
     
     public boolean canSampleSkyColor() {
         return this.skyClimateSampler.isPresent() && this.skyClimateSampler.get().sampleSkyColor();
+    }
+    
+    public boolean receivedClimateInfo() {
+        return this.receiveClimateInfo;
+    }
+    
+    public static int getSkyColor(float temp) {
+        temp /= 3F;
+        temp = MathHelper.clamp(temp, -1F, 1F);
+        
+        return MathHelper.hsvToRGB(0.6222222F - temp * 0.05F, 0.5F + temp * 0.1F, 1.0F);
+    }
+    
+    public static int getBiomeColor(Clime clime, int y, int snowLineOffset, Colorizer colorizer) {
+        double temp = MathHelper.clamp(clime.temp() - getTempOffset(y, snowLineOffset), 0.0, 1.0);
+
+        return colorizer.getColor(temp, clime.rain());
     }
     
     private static double getTempOffset(int y, int seaLevel) {
@@ -97,5 +123,10 @@ public class BetaColorSampler {
         y = Math.max(y, 0);
         
         return useHeightTempGradient ? MathHelper.clamp(1.0 - (seaLevel + 64) / (double)y, 0.0, 0.5) : 0.0;
+    }
+    
+    @FunctionalInterface
+    public static interface Colorizer {
+        int getColor(double temp, double rain);
     }
 }

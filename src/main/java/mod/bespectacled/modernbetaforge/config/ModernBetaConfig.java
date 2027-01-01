@@ -158,6 +158,12 @@ public class ModernBetaConfig {
         })
         @RequiresWorldRestart
         public boolean sendWorldInfo = false;
+        
+        @Comment({
+            "Send climate information for rendering Beta-accurate biome colors on the client-side. This does not send the world seed and generator settings to clients, but should be assumed to be incompatible with render mods."
+        })
+        @RequiresWorldRestart
+        public boolean sendClimateInfo = true;
     }
     
     public static class CategoryDebug {

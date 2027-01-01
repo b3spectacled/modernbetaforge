@@ -9,6 +9,7 @@ import mod.bespectacled.modernbetaforge.api.world.biome.source.BiomeSource;
 import mod.bespectacled.modernbetaforge.api.world.chunk.source.ChunkSource;
 import mod.bespectacled.modernbetaforge.client.color.BetaColorSampler;
 import mod.bespectacled.modernbetaforge.config.ModernBetaConfig;
+import mod.bespectacled.modernbetaforge.network.ClimateInfoMessage;
 import mod.bespectacled.modernbetaforge.network.CloudHeightMessage;
 import mod.bespectacled.modernbetaforge.network.ModernBetaPacketHandler;
 import mod.bespectacled.modernbetaforge.network.WorldInfoMessage;
@@ -54,7 +55,10 @@ public class PlayerEventHandler {
         if (!isSinglePlayer) {
             // Send world info
             if (biomeProvider instanceof ModernBetaBiomeProvider) {
-                if (ModernBetaConfig.serverOptions.sendWorldInfo) {
+                if (ModernBetaConfig.serverOptions.sendClimateInfo) {
+                    ModernBetaPacketHandler.INSTANCE.sendTo(new ClimateInfoMessage(), player);
+                    
+                } else if (ModernBetaConfig.serverOptions.sendWorldInfo) {
                     String generatorOptions = worldServer.getWorldInfo().getGeneratorOptions();
                     
                     // Sanitize generator options string and check string length

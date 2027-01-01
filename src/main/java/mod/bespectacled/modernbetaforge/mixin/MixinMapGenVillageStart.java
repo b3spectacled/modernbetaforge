@@ -19,7 +19,7 @@ import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.gen.structure.StructureVillagePieces;
 
 @Mixin(MapGenVillage.Start.class)
-public class MixinMapGenVillageStart {
+public abstract class MixinMapGenVillageStart {
     @Inject(
         method = "<init>(Lnet/minecraft/world/World;Ljava/util/Random;III)V",
         at = @At("TAIL")

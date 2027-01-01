@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 public class Clime implements Serializable {
     private static final long serialVersionUID = -5491610027490804305L;
+    public static final Clime DEFAULT = new Clime(0.5, 1.0);
     
     private final float temp;
     private final float rain;
